@@ -16,6 +16,10 @@ ColumnLayout {
     readonly property var details: Nmcli.wirelessDeviceDetails
     readonly property real strength: root.network?.strength ?? 0
 
+    readonly property bool noInternet: Nmcli.connectivity !== "full" && Nmcli.connectivity !== "unknown"
+    readonly property color statusColor: noInternet ? Colours.palette.m3error : Colours.palette.m3primary
+    readonly property string statusText: noInternet ? qsTr("Connecté, sans accès à Internet") : qsTr("Connecté")
+
     spacing: 10
 
     property bool ssidCopied
@@ -114,13 +118,13 @@ ColumnLayout {
                     implicitWidth: 44
                     implicitHeight: 44
                     radius: 22
-                    color: Qt.alpha(Colours.palette.m3primary, 0.2)
+                    color: Qt.alpha(root.statusColor, 0.2)
 
                     PanelIcon {
                         anchors.centerIn: parent
                         text: root.signalIcon(root.strength)
                         size: 22
-                        color: Colours.palette.m3primary
+                        color: root.statusColor
                     }
                 }
 
@@ -143,13 +147,13 @@ ColumnLayout {
                             implicitWidth: 6
                             implicitHeight: 6
                             radius: 3
-                            color: Colours.palette.m3primary
+                            color: root.statusColor
                         }
 
                         PanelText {
-                            text: root.ssidCopied ? qsTr("Nom copié") : qsTr("Connecté")
+                            text: root.ssidCopied ? qsTr("Nom copié") : root.statusText
                             size: 8.5
-                            color: Colours.palette.m3primary
+                            color: root.statusColor
                         }
                     }
                 }

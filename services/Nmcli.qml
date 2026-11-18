@@ -16,6 +16,8 @@ Singleton {
     property string activeInterface: ""
     property string activeConnection: ""
     property bool wifiEnabled: true
+    property string connectivity: "unknown"
+    readonly property bool hasInternet: connectivity === "full"
     readonly property bool scanning: rescanProc.running
     readonly property list<AccessPoint> networks: []
     readonly property AccessPoint active: networks.find(n => n.active) ?? null
@@ -1666,9 +1668,33 @@ Singleton {
                 LC_ALL: "C.UTF-8"
             })
         stdout: SplitParser {
-            onRead: root.refreshOnConnectionChange()
+            onRead: {
+                root.refreshOnConnectionChange();
+                connectivityProc.running = true;
+            }
         }
         onExited: monitorRestartTimer.start() // qmllint disable signal-handler-parameters
+    }
+
+    Process {
+        id: connectivityProc
+
+        command: ["nmcli", "-t", "-f", "CONNECTIVITY", "general"]
+        environment: ({
+                LANG: "C.UTF-8",
+                LC_ALL: "C.UTF-8"
+            })
+        stdout: StdioCollector {
+            onStreamFinished: root.connectivity = text.trim() || "unknown"
+        }
+    }
+
+    Timer {
+        interval: 30000
+        running: true
+        repeat: true
+        triggeredOnStart: true
+        onTriggered: connectivityProc.running = true
     }
 
     Timer {
