@@ -54,6 +54,7 @@ RowLayout {
                 
                 iconText: {
                     if (ssidText === "Disconnected") return "󰤮";
+                    if (!Nmcli.hasInternet && Nmcli.connectivity !== "unknown") return "󰤫";
                     if (signalStrength > 80) return "󰤨";
                     if (signalStrength > 60) return "󰤥";
                     if (signalStrength > 40) return "󰤢";
