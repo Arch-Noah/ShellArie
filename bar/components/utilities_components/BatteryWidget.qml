@@ -3,7 +3,7 @@ import QtQuick.Layouts
 import Quickshell
 import Quickshell.Services.UPower
 import Quickshell.Io
-import "../../commons"
+import "../../../commons"
 import qs.utils
 
 Rectangle {

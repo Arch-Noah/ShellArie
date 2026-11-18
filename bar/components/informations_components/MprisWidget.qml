@@ -6,7 +6,7 @@ import Quickshell.Io
 import Quickshell.Services.Mpris
 import Quickshell.Widgets
 import qs.services
-import "../../commons"
+import "../../../commons"
 import qs.utils
 
 Item {

@@ -1,14 +1,33 @@
 #!/usr/bin/env bash
 
-# Kill any existing quickshell instances
-pkill -f "(qs|quickshell).*shell\.qml"
+PATTERN="(qs|quickshell).*shell\.qml"
+OWN_PGID=$(ps -o pgid= -p $$ | tr -d ' ')
+
+# Envoie un signal à chaque instance de quickshell ET à tout son groupe de processus.
+# Les widgets lancent des Process{} (bash, pactl, inotifywait...) qui sont dans le groupe
+# de qs : si on ne tue que qs, ces enfants deviennent orphelins et tournent indéfiniment.
+kill_shell() {
+    local sig=$1 pid pgid
+    for pid in $(pgrep -f "$PATTERN"); do
+        pgid=$(ps -o pgid= -p "$pid" 2>/dev/null | tr -d ' ')
+        # On ne tue le groupe que si qs en est le chef et que ce n'est pas le nôtre.
+        if [ -n "$pgid" ] && [ "$pgid" = "$pid" ] && [ "$pgid" != "$OWN_PGID" ]; then
+            kill "-$sig" -- "-$pgid" 2>/dev/null
+        else
+            kill "-$sig" "$pid" 2>/dev/null
+        fi
+    done
+}
+
+# Kill any existing quickshell instances (and their children)
+kill_shell TERM
 for _ in {1..20}; do
-    pgrep -f "(qs|quickshell).*shell\.qml" >/dev/null || break
+    pgrep -f "$PATTERN" >/dev/null || break
     sleep 0.05
 done
 
-if pgrep -f "(qs|quickshell).*shell\.qml" >/dev/null; then
-    pkill -9 -f "(qs|quickshell).*shell\.qml"
+if pgrep -f "$PATTERN" >/dev/null; then
+    kill_shell KILL
 fi
 
 # If -q is passed, we just quit here

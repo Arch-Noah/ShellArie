@@ -3,7 +3,7 @@ import QtQuick.Layouts
 import Quickshell
 import Quickshell.Hyprland
 import qs.services
-import "../commons"
+import "../../commons"
 
 // Seconde barre collée sous la barre principale : icônes des applications ouvertes.
 // Même hauteur que la barre principale, mêmes coins inversés que le dashboard.

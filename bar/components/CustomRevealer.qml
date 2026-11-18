@@ -1,7 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 import Quickshell.Io
-import "../commons"
+import "../../commons"
 
 Rectangle {
     id: root
