@@ -8,6 +8,7 @@ import Caelestia
 import Caelestia.Config
 import qs.components
 import qs.components.filedialog
+import qs.utils
 
 Item {
     id: root
@@ -21,25 +22,25 @@ Item {
                 component: dashComponent,
                 iconName: "dashboard",
                 text: qsTr("Dashboard"),
-                enabled: Config.dashboard.showDashboard
+                enabled: DashboardSettings.showDashboard
             },
             {
                 component: mediaComponent,
                 iconName: "queue_music",
                 text: qsTr("Media"),
-                enabled: Config.dashboard.showMedia
+                enabled: DashboardSettings.showMedia
             },
             {
                 component: performanceComponent,
                 iconName: "speed",
                 text: qsTr("Performance"),
-                enabled: Config.dashboard.showPerformance
+                enabled: DashboardSettings.showPerformance
             },
             {
                 component: weatherComponent,
                 iconName: "cloud",
                 text: qsTr("Weather"),
-                enabled: Config.dashboard.showWeather
+                enabled: DashboardSettings.showWeather
             }
         ];
         return allTabs.filter(tab => tab.enabled);
@@ -47,6 +48,11 @@ Item {
 
     readonly property real nonAnimWidth: view.implicitWidth + viewWrapper.anchors.margins * 2
     readonly property real nonAnimHeight: tabs.implicitHeight + tabs.anchors.topMargin + view.implicitHeight + viewWrapper.anchors.margins * 2
+
+    onDashboardTabsChanged: {
+        if (dashboardTabs.length > 0 && (screenState.dashboardTab < 0 || screenState.dashboardTab >= dashboardTabs.length))
+            screenState.dashboardTab = 0;
+    }
 
     implicitWidth: nonAnimWidth
     implicitHeight: nonAnimHeight

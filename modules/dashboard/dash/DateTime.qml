@@ -9,34 +9,31 @@ import qs.services
 Item {
     id: root
 
-    anchors.top: parent.top
-    anchors.bottom: parent.bottom
-    implicitWidth: Tokens.sizes.dashboard.dateTimeWidth
+    implicitWidth: clockLayout.implicitWidth
+    implicitHeight: clockLayout.implicitHeight
 
-    ColumnLayout {
-        anchors.left: parent.left
-        anchors.right: parent.right
-        anchors.verticalCenter: parent.verticalCenter
-        spacing: 0
+    RowLayout {
+        id: clockLayout
+
+        anchors.fill: parent
+        spacing: Tokens.spacing.extraSmall
 
         StyledText {
-            Layout.bottomMargin: -(font.pointSize * 0.4)
-            Layout.alignment: Qt.AlignHCenter
+            Layout.alignment: Qt.AlignVCenter
             text: Time.hourStr
             color: Colours.palette.m3secondary
             font: Tokens.font.clock.size(28).weight(Font.DemiBold).build()
         }
 
         StyledText {
-            Layout.alignment: Qt.AlignHCenter
-            text: "•••"
+            Layout.alignment: Qt.AlignVCenter
+            text: ":"
             color: Colours.palette.m3primary
-            font: Tokens.font.clock.size(28 * 0.9).build()
+            font: Tokens.font.clock.size(28).weight(Font.DemiBold).build()
         }
 
         StyledText {
-            Layout.topMargin: -(font.pointSize * 0.4)
-            Layout.alignment: Qt.AlignHCenter
+            Layout.alignment: Qt.AlignVCenter
             text: Time.minuteStr
             color: Colours.palette.m3secondary
             font: Tokens.font.clock.size(28).weight(Font.DemiBold).build()
@@ -44,7 +41,7 @@ Item {
 
         Loader {
             asynchronous: true
-            Layout.alignment: Qt.AlignHCenter
+            Layout.alignment: Qt.AlignVCenter
 
             active: GlobalConfig.services.useTwelveHourClock
             visible: active

@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import QtQuick.Shapes
 import Quickshell
 import Caelestia
 import Caelestia.Config
@@ -27,6 +28,7 @@ Item {
 
     readonly property real nonAnimHeight: (content.item as Content)?.nonAnimHeight ?? 0
     readonly property bool shouldBeActive: (screenState?.dashboard ?? false) && Config.dashboard.enabled
+    readonly property real dashboardScale: 0.85
     property real offsetScale: shouldBeActive ? 0 : 1
 
     visible: offsetScale < 1 || height > 0
@@ -35,11 +37,11 @@ Item {
     property int notchRadius: 60
 
     // Root must be wide enough to include the notches so clip: true doesn't chop them off horizontally
-    implicitWidth: (content.implicitWidth || 854) + notchRadius * 2
+    implicitWidth: ((content.implicitWidth || 854) + notchRadius * 2) * dashboardScale
     
     // Animate the height of the wrapper
     height: implicitHeight * (1 - offsetScale)
-    implicitHeight: (content.implicitHeight ? content.implicitHeight + overlapAmount + topPadding : 800)
+    implicitHeight: (content.implicitHeight ? content.implicitHeight + overlapAmount + topPadding : 800) * dashboardScale
     
     // We don't strictly need clip anymore since it scales from the top, but keeping it is safe
     clip: true
@@ -51,7 +53,7 @@ Item {
     // Container for the dashboard
     Item {
         width: parent.width
-        height: root.implicitHeight
+        height: root.implicitHeight / root.dashboardScale
         anchors.top: parent.top // Anchor to TOP so it expands downwards
         
         opacity: 1 - root.offsetScale
@@ -66,70 +68,60 @@ Item {
 
             // Squish the widget vertically!
             transform: Scale {
-                yScale: 1 - root.offsetScale
+                xScale: root.dashboardScale
+                yScale: root.dashboardScale * (1 - root.offsetScale)
+                origin.x: innerContent.width / 2
                 origin.y: 0 // Scale from the top edge
             }
 
-            // Background container using clip to square off the top corners without opacity stacking
-            Item {
-                anchors.fill: parent
+            // Fond d'un seul tenant (corps + raccords concaves avec la barre) : pas de couture entre morceaux semi-transparents
+            Shape {
+                id: panelShape
                 z: -1
-                clip: true
+                preferredRendererType: Shape.CurveRenderer
 
-                Rectangle {
-                    x: 0
-                    y: -Styles.borderRadius * 1.5
-                    width: parent.width
-                    height: parent.height + Styles.borderRadius * 1.5
-                    color: Styles.mixAlpha(Styles.background, 0.90)
-                    radius: Styles.borderRadius * 1.5
-                    border.width: 0
-                }
-            }
+                readonly property real cornerRadius: Styles.borderRadius * 1.5
+                readonly property real w: innerContent.width
+                readonly property real h: innerContent.height
 
-            // Left inverted corner (fillet) using Scene Graph for perfect opacity matching
-            Item {
-                id: leftNotch
-                width: notchRadius
-                height: notchRadius
-                anchors.right: parent.left
-                anchors.top: parent.top
-                clip: true
-                
-                Rectangle {
-                    width: notchRadius * 4
-                    height: notchRadius * 4
-                    radius: notchRadius * 2
-                    border.width: notchRadius
-                    border.color: Styles.mixAlpha(Styles.background, 0.90)
-                    color: "transparent"
-                    
-                    // Center of rectangle should be at (0, notchRadius)
-                    x: -notchRadius * 2
-                    y: -notchRadius
-                }
-            }
+                ShapePath {
+                    fillColor: Styles.mixAlpha(Styles.background, 0.90)
+                    strokeWidth: -1
 
-            // Right inverted corner (fillet) using Scene Graph for perfect opacity matching
-            Item {
-                id: rightNotch
-                width: notchRadius
-                height: notchRadius
-                anchors.left: parent.right
-                anchors.top: parent.top
-                clip: true
-                
-                Rectangle {
-                    width: notchRadius * 4
-                    height: notchRadius * 4
-                    radius: notchRadius * 2
-                    border.width: notchRadius
-                    border.color: Styles.mixAlpha(Styles.background, 0.90)
-                    color: "transparent"
-                    
-                    // Center of rectangle should be at (notchRadius, notchRadius)
-                    x: -notchRadius
-                    y: -notchRadius
+                    startX: -root.notchRadius
+                    startY: 0
+                    PathArc {
+                        x: 0
+                        y: root.notchRadius
+                        radiusX: root.notchRadius
+                        radiusY: root.notchRadius
+                        direction: PathArc.Clockwise
+                    }
+                    PathLine { x: 0; y: panelShape.h - panelShape.cornerRadius }
+                    PathArc {
+                        x: panelShape.cornerRadius
+                        y: panelShape.h
+                        radiusX: panelShape.cornerRadius
+                        radiusY: panelShape.cornerRadius
+                        direction: PathArc.Counterclockwise
+                    }
+                    PathLine { x: panelShape.w - panelShape.cornerRadius; y: panelShape.h }
+                    PathArc {
+                        x: panelShape.w
+                        y: panelShape.h - panelShape.cornerRadius
+                        radiusX: panelShape.cornerRadius
+                        radiusY: panelShape.cornerRadius
+                        direction: PathArc.Counterclockwise
+                    }
+                    PathLine { x: panelShape.w; y: root.notchRadius }
+                    PathArc {
+                        x: panelShape.w + root.notchRadius
+                        y: 0
+                        radiusX: root.notchRadius
+                        radiusY: root.notchRadius
+                        direction: PathArc.Clockwise
+                    }
+                    PathLine { x: -root.notchRadius; y: 0 }
                 }
             }
 

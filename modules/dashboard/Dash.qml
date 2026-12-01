@@ -34,31 +34,21 @@ GridLayout {
         Layout.row: 0
         Layout.columnSpan: 2
         Layout.preferredWidth: Tokens.sizes.dashboard.weatherWidth
-        Layout.preferredHeight: weather.implicitHeight
+        Layout.preferredHeight: Math.max(125, clock.implicitHeight + Tokens.padding.largeIncreased * 2)
 
         radius: Tokens.rounding.extraLarge * 1.5
 
-        SmallWeather {
-            id: weather
-        }
-    }
-
-    Rect {
-        Layout.row: 1
-        Layout.preferredWidth: dateTime.implicitWidth
-        Layout.fillHeight: true
-
-        radius: Tokens.rounding.large
-
         DateTime {
-            id: dateTime
+            id: clock
+
+            anchors.centerIn: parent
         }
     }
 
     Rect {
         Layout.row: 1
-        Layout.column: 1
-        Layout.columnSpan: 3
+        Layout.column: 0
+        Layout.columnSpan: 4
         Layout.fillWidth: true
         Layout.preferredHeight: calendar.implicitHeight
 
