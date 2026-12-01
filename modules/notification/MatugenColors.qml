@@ -115,20 +115,9 @@ Item {
         }
     }
 
-    // Watcher événementiel (inotifywait), relancé s'il meurt
-    Process {
-        id: themeWatcher
-        command: ["inotifywait", "-q", "-m", "-e", "close_write,moved_to,create", "--include", Paths.colorsRegex, Paths.colorsDir]
-        running: true
-        onRunningChanged: if (!running) watcherRestart.start()
-        stdout: SplitParser {
-            onRead: themeReader.reload()
-        }
-    }
-
-    Timer {
-        id: watcherRestart
-        interval: 2000
-        onTriggered: themeWatcher.running = true
+    // Rechargement piloté par le watcher partagé (un seul inotifywait pour toute la config)
+    Connections {
+        target: ColorsWatcher
+        function onChanged() { themeReader.reload(); }
     }
 }

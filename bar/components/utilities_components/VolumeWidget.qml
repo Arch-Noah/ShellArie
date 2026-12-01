@@ -2,9 +2,9 @@ import QtQuick
 import QtQuick.Layouts
 import QtQuick.Controls.Basic
 import Quickshell
-import Quickshell.Io
-import "../../commons"
+import "../../../commons"
 import qs.utils
+import qs.services
 
 Rectangle {
     id: root
@@ -12,9 +12,10 @@ Rectangle {
     // ScreenState de l'écran : un clic sur le widget ouvre le panneau Son
     property var screenState
 
-    property int volumePct: 0
-    property bool isMuted: false
-    property string desc: ""
+    // Valeurs lues directement via PipeWire (singleton Audio) : aucun processus externe
+    readonly property int volumePct: Math.round(Audio.volume * 100)
+    readonly property bool isMuted: Audio.muted
+    readonly property string desc: ((Audio.sink?.name ?? "") + " " + (Audio.sink?.description ?? "")).toLowerCase()
     
     property bool isHovered: ma.containsMouse || volSlider.hovered || volSlider.pressed
     property bool isExpanded: false
@@ -52,39 +53,6 @@ Rectangle {
         interval: 500
         running: !root.isHovered && root.isExpanded && !autoHideTimer.running
         onTriggered: root.isExpanded = false
-    }
-    
-    Process {
-        id: volMonitor
-        command: ["bash", "-c", "get_vol() { VOL=$(wpctl get-volume @DEFAULT_AUDIO_SINK@); V=$(echo \"$VOL\" | awk '{print $2}'); if echo \"$VOL\" | grep -q \"MUTED\"; then M=\"MUTED\"; else M=\"UNMUTED\"; fi; DESC=$(pactl get-default-sink); echo \"$V|$M|$DESC\"; }; get_vol; pactl subscribe | grep --line-buffered \"sink\" | while read -r line; do get_vol; done"]
-        running: true
-        stdout: SplitParser {
-            onRead: function(data) {
-                var lines = data.split("\n");
-                for (var i = 0; i < lines.length; i++) {
-                    var val = lines[i].trim();
-                    if (val === "") continue;
-                    var parts = val.split("|");
-                    if (parts.length >= 3) {
-                        var v = parseFloat(parts[0]);
-                        if (!isNaN(v)) {
-                            if (!volSlider.pressed) {
-                                root.volumePct = Math.round(v * 100);
-                            }
-                        }
-                        root.isMuted = (parts[1] === "MUTED");
-                        root.desc = parts[2].toLowerCase();
-                    }
-                }
-            }
-        }
-    }
-    
-    Process {
-        id: volSetter
-        property int targetPct: 50
-        command: ["wpctl", "set-volume", "@DEFAULT_AUDIO_SINK@", targetPct + "%"]
-        running: false
     }
     
     implicitWidth: layout.implicitWidth + 10
@@ -149,11 +117,7 @@ Rectangle {
                     to: 100
                     value: root.volumePct
                     
-                    onMoved: {
-                        root.volumePct = Math.round(value);
-                        volSetter.targetPct = root.volumePct;
-                        volSetter.running = true;
-                    }
+                    onMoved: Audio.setVolume(value / 100)
                     
                     background: Rectangle {
                         x: volSlider.leftPadding

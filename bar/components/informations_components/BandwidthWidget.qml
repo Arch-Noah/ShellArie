@@ -2,7 +2,7 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Io
-import "../../commons"
+import "../../../commons"
 import qs.utils
 import qs.services
 

@@ -66,27 +66,9 @@ Item {
         onLoadFailed: error => console.warn("Styles.qml: cannot read " + Paths.colorsFile + " (" + error + ")")
     }
 
-    Timer {
-        id: debounceTimer
-        interval: 50
-        repeat: false
-        onTriggered: colorsReader.reload()
-    }
-
-    Process {
-        id: watcherProcess
-        command: ["inotifywait", "-q", "-m", "-e", "close_write,moved_to,create", "--include", Paths.colorsRegex, Paths.colorsDir]
-        running: true
-        // inotifywait peut mourir (dossier supprimé...) : on le relance
-        onRunningChanged: if (!running) watcherRestart.start()
-        stdout: SplitParser {
-            onRead: debounceTimer.restart()
-        }
-    }
-
-    Timer {
-        id: watcherRestart
-        interval: 2000
-        onTriggered: watcherProcess.running = true
+    // Rechargement piloté par le watcher partagé (un seul inotifywait pour toute la config)
+    Connections {
+        target: ColorsWatcher
+        function onChanged() { colorsReader.reload(); }
     }
 }

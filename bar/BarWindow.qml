@@ -10,7 +10,7 @@ import "../modules/wifi" as Wifi
 import "../modules/bluetooth" as Bt
 import "../modules/sound" as Snd
 import "../modules/battery" as Bat
-import "commons"
+import "../commons"
 import "components"
 
 Scope {

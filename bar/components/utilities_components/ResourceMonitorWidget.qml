@@ -3,7 +3,7 @@ import QtQuick.Layouts
 import QtQuick.Controls.Basic
 import Quickshell
 import Quickshell.Io
-import "../../commons"
+import "../../../commons"
 import qs.utils
 import qs.services
 

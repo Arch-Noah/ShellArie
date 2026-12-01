@@ -2,14 +2,18 @@ import QtQuick
 import QtQuick.Layouts
 import QtQuick.Controls.Basic
 import Quickshell
-import Quickshell.Io
-import "../../commons"
+import "../../../commons"
+import qs.utils
 
 Rectangle {
     id: root
-    
-    property int brightnessPct: 0
-    property bool hasBacklight: true
+
+    // Valeur partagée par tous les écrans (singleton Backlight, aucun processus par widget).
+    // Assignée localement pendant le glissement du curseur, resynchronisée via Connections.
+    property int brightnessPct: Backlight.percent
+    readonly property bool hasBacklight: Backlight.available
+    // true dès que la 1re valeur réelle est connue : évite le "flash" d'ouverture au démarrage
+    property bool synced: Backlight.available
     property bool isHovered: ma.containsMouse || brightSlider.hovered || brightSlider.pressed
     property bool isExpanded: false
     
@@ -48,42 +52,21 @@ Rectangle {
         onTriggered: root.isExpanded = false
     }
     
-    visible: hasBacklight
-    
-    Process {
-        id: brightMonitor
-        command: ["bash", "-c", "DIR=$(ls -1 /sys/class/backlight | head -n1); if [ -z \"$DIR\" ]; then echo 'NO_BACKLIGHT'; exit 0; fi; MAX=$(cat /sys/class/backlight/$DIR/max_brightness); while true; do CUR=$(cat /sys/class/backlight/$DIR/brightness); echo $(( CUR * 100 / MAX )); inotifywait -q -e modify /sys/class/backlight/$DIR/brightness >/dev/null 2>&1; done"]
-        running: true
-        stdout: SplitParser {
-            onRead: function(data) {
-                var lines = data.split("\n");
-                for (var i = 0; i < lines.length; i++) {
-                    var val = lines[i].trim();
-                    if (val === "") continue;
-                    if (val === "NO_BACKLIGHT") {
-                        root.hasBacklight = false;
-                    } else {
-                        root.hasBacklight = true;
-                        var p = parseInt(val);
-                        if (!isNaN(p)) {
-                            // Don't update if slider is currently being dragged to avoid fighting
-                            if (!brightSlider.pressed) {
-                                root.brightnessPct = p;
-                            }
-                        }
-                    }
-                }
+    Connections {
+        target: Backlight
+        function onPercentChanged() {
+            if (!Backlight.available || brightSlider.pressed)
+                return;
+            if (!root.synced) {
+                root.lastPct = Backlight.percent;
+                root.synced = true;
             }
+            root.brightnessPct = Backlight.percent;
         }
     }
-    
-    Process {
-        id: brightSetter
-        property int targetPct: 50
-        command: ["brightnessctl", "s", targetPct + "%", "-q"]
-        running: false
-    }
-    
+
+    visible: hasBacklight
+
     implicitWidth: layout.implicitWidth + 10
     height: 30
     radius: Styles.pillRadius
@@ -147,8 +130,7 @@ Rectangle {
                     
                     onMoved: {
                         root.brightnessPct = Math.round(value);
-                        brightSetter.targetPct = root.brightnessPct;
-                        brightSetter.running = true;
+                        Backlight.setPercent(root.brightnessPct);
                     }
                     
                     background: Rectangle {

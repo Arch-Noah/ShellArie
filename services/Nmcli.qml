@@ -1679,7 +1679,7 @@ Singleton {
     Process {
         id: connectivityProc
 
-        command: ["nmcli", "-t", "-f", "CONNECTIVITY", "general"]
+        command: ["nmcli", "networking", "connectivity", "check"]
         environment: ({
                 LANG: "C.UTF-8",
                 LC_ALL: "C.UTF-8"
@@ -1690,7 +1690,7 @@ Singleton {
     }
 
     Timer {
-        interval: 30000
+        interval: 10000
         running: true
         repeat: true
         triggeredOnStart: true

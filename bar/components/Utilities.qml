@@ -4,7 +4,7 @@ import Quickshell
 import Quickshell.Services.Pipewire
 import Quickshell.Services.UPower
 import Quickshell.Bluetooth
-import "../commons"
+import "../../commons"
 import "utilities_components"
 import qs.utils
 import qs.services
