@@ -208,11 +208,26 @@ Scope {
                         radius: Styles.borderRadius
                         
                         HoverHandler {
+                            id: barHover
                             onHoveredChanged: {
                                 if (!hovered && !root.isBarLocked) {
                                     screenScope.isBarHovered = false;
                                 }
                             }
+                        }
+
+                        // Masque des éléments quand les trois groupes ne tiennent plus sur la largeur
+                        BarCompaction {
+                            id: compaction
+                            barWidth: barRect.width - 10
+                            leftWidth: workspacesGroup.implicitWidth
+                            centerWidth: informationGroup.implicitWidth
+                            rightWidth: utilitiesGroup.implicitWidth
+                            barHovered: barHover.hovered
+                            bandwidthSaving: informationGroup.bandwidthSaving
+                            labelsSaving: utilitiesGroup.labelsSaving
+                            extrasSaving: utilitiesGroup.extrasSaving
+                            playerSaving: informationGroup.playerSaving
                         }
 
                         // The main inner box matching `.bar.full`
@@ -229,6 +244,7 @@ Scope {
                             Item {
                                 Layout.fillWidth: true
                                 Workspaces {
+                                    id: workspacesGroup
                                     anchors.left: parent.left
                                     anchors.verticalCenter: parent.verticalCenter
                                     targetMonitorName: modelData.name
@@ -240,13 +256,17 @@ Scope {
                             Item {
                                 Layout.fillWidth: true
                                 Information {
+                                    id: informationGroup
                                     anchors.centerIn: parent
+                                    compactLevel: compaction.level
                                 }
                             }
 
                             Item {
                                 Layout.fillWidth: true
                                 Utilities {
+                                    id: utilitiesGroup
+                                    compactLevel: compaction.level
                                     screenState: ShellState.forScreen(modelData)
                                     anchors.right: parent.right
                                     anchors.verticalCenter: parent.verticalCenter
