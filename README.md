@@ -27,6 +27,7 @@ The dashboard drops down from the bar: overview, media player with synced lyrics
 - **Bluetooth panel** below the bar (click the Bluetooth icon): connected device (battery, copyable address), paired devices (connect / disconnect, trust, forget), discovery and pairing of new devices, adapter settings (visible, pairable). Arrow keys switch views.
 - **Wi-Fi panel** below the bar (click the Wi-Fi icon): connect to a network (with password or hidden SSID), details of the active network (IP, gateway, DNS, MAC, channel), saved networks (auto-connect, forget).
 - **Notifications**: popups (bottom left) and a floating notification center on the right (bell in the bar): list with actions, Do Not Disturb, clear all. Notifications with the same title are grouped into one card with a ×N badge that unfolds with an animation.
+- **Sticky notes** on the left or right edge of the screen: each note is a small colored tab; hover it for a preview, click it to open the full note (title, text, to-do list, six paper colors). Drag a tab to reorder it or to move it to the other edge. A `+` button shows when hovering the tabs. Notes are saved in `~/.local/state/shellarie/notes.json`; layout settings are constants at the top of `services/StickyNotes.qml`.
 - **Application bar** attached under the main bar, showing an icon for each open application:
   - click: jump to the application's workspace (launches it if it is closed);
   - right click: pin / unpin the application (kept across reboots);
@@ -72,6 +73,9 @@ hl.exec_cmd("~/.config/quickshell/ShellArie/start.sh")
 -- show / hide the application bar
 hl.bind("SUPER + Tab", hl.dsp.exec_cmd(
     "qs ipc -p " .. os.getenv("HOME") .. "/.config/quickshell/ShellArie/shell.qml call taskbar toggle"))
+
+-- new sticky note
+hl.bind("SUPER + N", hl.dsp.global("quickshell:note"))
 ```
 
 ## Usage
@@ -90,6 +94,7 @@ IPC commands (`qs ipc -p ~/.config/quickshell/ShellArie/shell.qml call <target> 
 | `sound` | `toggle` | open / close the Sound panel |
 | `battery` | `toggle` | open / close the Battery panel |
 | `notifcenter` | `toggle` | open / close the notification center |
+| `notes` | `add`, `close` | new sticky note / close the open note |
 
 `qs ipc -p … show` lists every available target (media, volume, brightness, notifications…).
 
@@ -114,6 +119,10 @@ utils/           paths (Paths.qml), icons, JS helpers
 commons/         styles and colors
 assets/          fonts, images
 ```
+
+## Credits
+
+The sticky notes (`modules/notes/`, `services/StickyNotes.qml`, `assets/shaders/notegoo.frag`) are adapted from [Nebula](https://github.com/iamSt3el/Nebula) by iamSt3el, licensed under the GNU GPL v3.0. The Rubik and Titan One fonts in `assets/fonts/` are under the SIL Open Font License 1.1.
 
 ## Troubleshooting
 

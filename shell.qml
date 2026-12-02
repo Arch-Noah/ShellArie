@@ -11,6 +11,7 @@ import "components"
 import "modules"
 import "modules/notification"
 import "modules/notifcenter"
+import "modules/notes"
 
 Scope {
     id: root
@@ -88,4 +89,8 @@ Scope {
     NotificationPopups {
         id: notificationPopups
     }
+
+    NotesFonts {}
+
+    EdgeNotes {}
 }
