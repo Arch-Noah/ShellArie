@@ -11,6 +11,7 @@ import "components"
 import "modules"
 import "modules/notification"
 import "modules/notifcenter"
+import "modules/visualiser"
 
 Scope {
     id: root
@@ -87,5 +88,15 @@ Scope {
 
     NotificationPopups {
         id: notificationPopups
+    }
+
+    Variants {
+        model: Quickshell.screens
+
+        MusicVisualiser {
+            required property ShellScreen modelData
+
+            screen: modelData
+        }
     }
 }

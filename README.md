@@ -27,6 +27,7 @@ The dashboard drops down from the bar: overview, media player with synced lyrics
 - **Bluetooth panel** below the bar (click the Bluetooth icon): connected device (battery, copyable address), paired devices (connect / disconnect, trust, forget), discovery and pairing of new devices, adapter settings (visible, pairable). Arrow keys switch views.
 - **Wi-Fi panel** below the bar (click the Wi-Fi icon): connect to a network (with password or hidden SSID), details of the active network (IP, gateway, DNS, MAC, channel), saved networks (auto-connect, forget).
 - **Notifications**: popups (bottom left) and a floating notification center on the right (bell in the bar): list with actions, Do Not Disturb, clear all. Notifications with the same title are grouped into one card with a ×N badge that unfolds with an animation.
+- **Audio visualiser**: a wave along the bottom of each screen that follows whatever is playing (pulses on the bass, fades out on silence). It sits behind windows, so it shows on empty workspaces, and lets clicks through. Its settings (edge, style, colors, height) are constants at the top of `modules/visualiser/MusicVisualiser.qml`. Needs `cava`.
 - **Application bar** attached under the main bar, showing an icon for each open application:
   - click: jump to the application's workspace (launches it if it is closed);
   - right click: pin / unpin the application (kept across reboots);
@@ -45,7 +46,7 @@ The dashboard drops down from the bar: overview, media player with synced lyrics
 | `rofi` | application launcher |
 | `ttf-jetbrains-mono-nerd`, `ttf-material-symbols-variable-git` | icon fonts |
 
-Optional: `ddcutil` (external displays), `tailscale`, `matugen`, `cava`, `libqalculate`, `grim`, the `caelestia` CLI (wallpapers, screen recording).
+Optional: `ddcutil` (external displays), `tailscale`, `matugen`, `cava` (audio visualiser, media tab), `libqalculate`, `grim`, the `caelestia` CLI (wallpapers, screen recording).
 
 External scripts used when present in `~/.config/hypr/scripts/`:
 - `generate_qs_colors.sh`: writes the theme colors to `/tmp/qs_colors.json`.
@@ -114,6 +115,10 @@ utils/           paths (Paths.qml), icons, JS helpers
 commons/         styles and colors
 assets/          fonts, images
 ```
+
+## Credits
+
+The audio visualiser (`modules/visualiser/MusicVisualiser.qml`, `services/MusicVisCava.qml`, `assets/shaders/musicvis.frag`) is adapted from [Nebula](https://github.com/iamSt3el/Nebula) by iamSt3el, licensed under the GNU GPL v3.0.
 
 ## Troubleshooting
 
