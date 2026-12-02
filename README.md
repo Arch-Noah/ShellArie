@@ -127,6 +127,10 @@ The audio visualiser (`modules/visualiser/MusicVisualiser.qml`, `services/MusicV
 
 The sticky notes (`modules/notes/`, `services/StickyNotes.qml`, `assets/shaders/notegoo.frag`) are adapted from [Nebula](https://github.com/iamSt3el/Nebula) by iamSt3el, licensed under the GNU GPL v3.0. The Rubik and Titan One fonts in `assets/fonts/` are under the SIL Open Font License 1.1.
 
+## License
+
+ShellArie is licensed under the [GNU General Public License v3.0](LICENSE). It includes code adapted from Nebula, which is GPL v3.0 too (see Credits).
+
 ## Troubleshooting
 
 - **Empty bar or values stuck at 0 (CPU, RAM, throughput)**: check `systemctl --user status metricd`.
