@@ -12,6 +12,7 @@ import "modules"
 import "modules/notification"
 import "modules/notifcenter"
 import "modules/visualiser"
+import "modules/notes"
 
 Scope {
     id: root
@@ -99,4 +100,8 @@ Scope {
             screen: modelData
         }
     }
+
+    NotesFonts {}
+
+    EdgeNotes {}
 }
