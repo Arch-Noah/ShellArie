@@ -12,10 +12,7 @@ import qs.services
 Scope {
     id: scope
 
-    readonly property var screen: {
-        const pm = StickyNotes.screenName
-        return Quickshell.screens.find(s => s.name === pm) ?? Quickshell.screens[0]
-    }
+    readonly property var screen: StickyNotes.screen
     readonly property bool hidden: {
         const mon = Hyprland.monitors.values.find(m => m.name === scope.screen?.name)
         return !!mon?.activeWorkspace?.hasFullscreen
@@ -262,7 +259,7 @@ Scope {
                 radius: 12
                 x: win.onRight ? win.width - 28 : 4
                 y: chipBox.bottomY - 28
-                visible: win.stripHover || addArea.containsMouse
+                visible: StickyNotes.canAdd && (win.stripHover || addArea.containsMouse)
                 color: addArea.containsMouse ? Colours.palette.m3primary : Colours.palette.m3surfaceContainerHigh
                 NoteIcon {
                     anchors.centerIn: parent

@@ -25,8 +25,21 @@ Singleton {
     // Réglages (valeurs par défaut de Nebula)
     // Bord par défaut : "L" (gauche) ou "R" (droite)
     readonly property string defaultSide: "L"
-    // Écran des notes (nom Hyprland, ex. "eDP-1") ; vide = premier écran
-    readonly property string screenName: ""
+    // Écrans des notes, par ordre de préférence (nom Hyprland ou modèle) ;
+    // le premier connecté l'emporte, sinon le premier écran disponible
+    readonly property var preferredScreens: ["PHL 325M8C"]
+    readonly property int maxNotes: 5
+    readonly property var screen: {
+        for (const want of root.preferredScreens) {
+            const s = Quickshell.screens.find(x => x.name === want || x.model === want);
+            if (s)
+                return s;
+        }
+        return Quickshell.screens[0] ?? null;
+    }
+    // Une note vide bloque la création d'une nouvelle ; la limite aussi
+    readonly property var emptyNote: root.notes.find(n => root.isEmpty(n)) ?? null
+    readonly property bool canAdd: root.emptyNote === null && root.notes.length < root.maxNotes
     // stacked : onglets empilés ; sinon chaque note garde sa hauteur libre
     readonly property bool stacked: true
     // anchorAt : "top", "middle" ou "bottom"
@@ -71,7 +84,17 @@ Singleton {
             save.restart();
     }
 
+    function isEmpty(n) {
+        const title = (n.title ?? "").trim();
+        return (title === "" || title === "New note") && (n.body ?? "").trim() === "" && n.todo.length === 0;
+    }
+
+    // Renvoie la note vide existante au lieu d'en créer une, et "" quand la limite est atteinte
     function add(side, y) {
+        if (root.emptyNote)
+            return root.emptyNote.id;
+        if (root.notes.length >= root.maxNotes)
+            return "";
         side = side ?? root.defaultSide;
         const onSide = root.notes.filter(n => n.side === side).map(n => n.y);
         const n = {

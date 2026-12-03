@@ -323,6 +323,7 @@ Item {
             Item { Layout.fillWidth: true }
 
             Rectangle {
+                visible: StickyNotes.canAdd
                 implicitHeight: 30
                 implicitWidth: newRow.implicitWidth + 22
                 radius: 15
