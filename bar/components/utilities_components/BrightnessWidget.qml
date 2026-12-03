@@ -8,6 +8,10 @@ import qs.utils
 Rectangle {
     id: root
 
+    // Masque le pourcentage quand la barre manque de place
+    property bool compact: false
+    readonly property real labelSaving: root.hasBacklight ? labelElement.implicitWidth + layout.spacing : 0
+
     // Valeur partagée par tous les écrans (singleton Backlight, aucun processus par widget).
     // Assignée localement pendant le glissement du curseur, resynchronisée via Connections.
     property int brightnessPct: Backlight.percent
@@ -99,6 +103,7 @@ Rectangle {
         
         Text {
             id: labelElement
+            visible: !root.compact
             text: root.brightnessPct + "%"
             color: Styles.foreground
             font.pixelSize: 13

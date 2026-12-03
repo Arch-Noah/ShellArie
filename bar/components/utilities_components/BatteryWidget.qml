@@ -8,6 +8,10 @@ import qs.utils
 
 Rectangle {
     id: root
+
+    // Masque le pourcentage quand la barre manque de place
+    property bool compact: false
+    readonly property real labelSaving: UPower.displayDevice !== null ? labelElement.implicitWidth + layout.spacing : 0
     
     // Check if battery exists
     visible: UPower.displayDevice !== null
@@ -77,6 +81,7 @@ Rectangle {
 
         Text {
             id: labelElement
+            visible: !root.compact
             text: root.percentInt + "%"
             color: root.contentColor
             font.pixelSize: 13

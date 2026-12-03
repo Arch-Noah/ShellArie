@@ -14,6 +14,10 @@ RowLayout {
     spacing: 0
 
     property var screenState
+    // Niveau de compaction de la barre (voir BarCompaction.qml)
+    property int compactLevel: 0
+    readonly property real labelsSaving: batteryWidget.labelSaving + volumeWidget.labelSaving + brightnessWidget.labelSaving
+    readonly property real extrasSaving: resourceWidget.implicitWidth + tailscaleWidget.implicitWidth
 
     Rectangle {
         id: systemTrayGroup
@@ -101,18 +105,31 @@ RowLayout {
             }
             
             BatteryWidget {
+                id: batteryWidget
                 screenState: utilitiesLayout.screenState
+                compact: utilitiesLayout.compactLevel >= 2
             }
             
             VolumeWidget {
+                id: volumeWidget
                 screenState: utilitiesLayout.screenState
+                compact: utilitiesLayout.compactLevel >= 2
             }
             
-            BrightnessWidget {}
+            BrightnessWidget {
+                id: brightnessWidget
+                compact: utilitiesLayout.compactLevel >= 2
+            }
             
-            ResourceMonitorWidget {}
+            ResourceMonitorWidget {
+                id: resourceWidget
+                visible: utilitiesLayout.compactLevel < 3
+            }
             
-            TailscaleWidget {}
+            TailscaleWidget {
+                id: tailscaleWidget
+                visible: utilitiesLayout.compactLevel < 3
+            }
         }
     }
 }

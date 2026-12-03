@@ -8,6 +8,10 @@ import qs.services
 
 Rectangle {
     id: root
+
+    // Masque le pourcentage quand la barre manque de place
+    property bool compact: false
+    readonly property real labelSaving: labelElement.implicitWidth + layout.spacing
     
     // ScreenState de l'écran : un clic sur le widget ouvre le panneau Son
     property var screenState
@@ -88,6 +92,7 @@ Rectangle {
         
         Text {
             id: labelElement
+            visible: !root.compact
             text: root.volumePct + "%"
             color: Styles.foreground
             font.pixelSize: 13
