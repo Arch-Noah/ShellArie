@@ -37,9 +37,10 @@ Singleton {
         }
         return Quickshell.screens[0] ?? null;
     }
-    // Une note vide bloque la création d'une nouvelle ; la limite aussi
+    // Une note vide bloque la création d'une nouvelle ; au-delà de maxNotes, la plus ancienne part
+    // (sa copie Markdown reste dans ~/Notes, voir NotesExport)
     readonly property var emptyNote: root.notes.find(n => root.isEmpty(n)) ?? null
-    readonly property bool canAdd: root.emptyNote === null && root.notes.length < root.maxNotes
+    readonly property bool canAdd: root.emptyNote === null
     // stacked : onglets empilés ; sinon chaque note garde sa hauteur libre
     readonly property bool stacked: true
     // anchorAt : "top", "middle" ou "bottom"
@@ -89,12 +90,14 @@ Singleton {
         return (title === "" || title === "New note") && (n.body ?? "").trim() === "" && n.todo.length === 0;
     }
 
-    // Renvoie la note vide existante au lieu d'en créer une, et "" quand la limite est atteinte
+    // Renvoie la note vide existante au lieu d'en créer une ; à la limite, retire la plus ancienne
     function add(side, y) {
         if (root.emptyNote)
             return root.emptyNote.id;
-        if (root.notes.length >= root.maxNotes)
-            return "";
+        if (root.notes.length >= root.maxNotes) {
+            NotesExport.sync([root.notes[0]], root.isEmpty);
+            root.remove(root.notes[0].id);
+        }
         side = side ?? root.defaultSide;
         const onSide = root.notes.filter(n => n.side === side).map(n => n.y);
         const n = {
@@ -104,6 +107,7 @@ Singleton {
             body: "",
             todo: [],
             at: Date.now(),
+            created: Date.now(),
             side: side,
             y: y ?? (onSide.length ? Math.min(0.88, Math.max(...onSide) + 0.09) : 0.22)
         };
@@ -189,10 +193,20 @@ Singleton {
     Timer {
         id: save
         interval: 600
-        onTriggered: store.setText(JSON.stringify({
+        onTriggered: {
+            store.setText(JSON.stringify({
                 v: 1,
                 notes: root.notes
-            }, null, 1))
+            }, null, 1));
+            NotesExport.sync(root.notes, root.isEmpty);
+        }
+    }
+
+    Connections {
+        target: NotesExport
+        function onFileAssigned(id, file) {
+            root.mutate(id, n => n.file = file);
+        }
     }
 
     FileView {
@@ -210,6 +224,7 @@ Singleton {
                 root.notes = [];
             }
             root.loaded = true;
+            NotesExport.sync(root.notes, root.isEmpty);
         }
         onLoadFailed: {
             root.notes = [];
