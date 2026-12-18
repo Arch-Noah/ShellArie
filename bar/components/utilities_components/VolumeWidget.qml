@@ -166,6 +166,13 @@ Rectangle {
             if (root.screenState)
                 root.screenState.audio = !root.screenState.audio;
         }
+        onWheel: event => {
+            if (event.angleDelta.y > 0)
+                Audio.incrementVolume();
+            else if (event.angleDelta.y < 0)
+                Audio.decrementVolume();
+            event.accepted = true;
+        }
         z: -1
     }
 }
