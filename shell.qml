@@ -13,6 +13,7 @@ import "modules/notification"
 import "modules/notifcenter"
 import "modules/visualiser"
 import "modules/notes"
+import "modules/updater"
 
 Scope {
     id: root
@@ -73,6 +74,16 @@ Scope {
         }
     }
 
+    IpcHandler {
+        target: "updates"
+        function toggle(): void {
+            YayUpdate.open = !YayUpdate.open;
+        }
+        function start(): void {
+            YayUpdate.start();
+        }
+    }
+
     Bar.BarWindow {
         id: bar
     }
@@ -104,4 +115,6 @@ Scope {
     NotesFonts {}
 
     EdgeNotes {}
+
+    EdgeUpdater {}
 }

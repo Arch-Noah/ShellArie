@@ -11,6 +11,7 @@ Scope {
         GameMode;
         Notifs;
         Players;
+        YayUpdate;
 
         if (GlobalConfig.utilities.vpn.enabled)
             VPN;
